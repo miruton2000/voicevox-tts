@@ -8,8 +8,8 @@ import { Preset } from "./voicevox.types";
 
 const startEngine = (port: number) => {
   const child = spawn(
-    'voicevox-engine/run.exe',
-    ['--port', String(port), '--use_gpu'],
+    'voicevox-engine/run',
+    ['--port', String(port)],
     { stdio: 'inherit' }
   );
 
