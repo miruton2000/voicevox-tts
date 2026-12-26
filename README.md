@@ -4,12 +4,10 @@
 
 ## Require
 
-- Node.js v22
+- Node.js v22 ~
 - VOICEVOX Engine (実行ファイル)
 
-※ v22より新しいバージョンでは`@discordjs/opus`のインストールでこけるので注意
-
-Windows以外の環境では動作確認を行っていないのであしからず
+Mac環境では動作確認を行っていないのであしからず
 
 ## Install
 
@@ -41,16 +39,43 @@ DISCORD_APPLICATION_ID=bot-application-id # 必須 : botのアプリケーショ
 VOICEVOX_ENGINE_PORT=port-number # 任意 : VOICEVOX Engineのポート番号 (default: 50021)
 ```
 
-〇 `OWNER_ID`の取得方法
+〇 `DISCORD_TOKEN`の確認方法
+
+- [Discord Developers](https://discord.com/developers/home)にアクセス
+- TTSに使うBotの「アプリに移動」をクリック
+- Bot > トークンをリセット > トークンをコピー
+
+〇 `OWNER_ID`の確認方法
 
 - ユーザー設定 -> 詳細設定 -> 開発者モード をオンにする
 - 自分のアイコンをクリック -> ユーザーIDをコピーを選択
 
+〇 `DISCORD_APPLICATION_ID`の確認方法
+
+- [Discord Developers](https://discord.com/developers/home)にアクセス
+- TTSに使うBotの「アプリに移動」をクリック
+- 一般情報 > アプリID > コピー
+
 ### 3. アプリケーションの実行
+
+Windowsの方:
 
 ```bash
 # 依存関係のインストール (初回のみ)
-npm install
+npm ci
+
+# Botの起動 (使いたいときに毎回実行)
+npm run do
+```
+
+Linuxの方:
+
+```bash
+# 依存関係のインストール (初回のみ)
+npm ci
+
+# linux用のコードに切り替え
+git switch linux
 
 # Botの起動 (使いたいときに毎回実行)
 npm run do
