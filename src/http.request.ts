@@ -11,66 +11,40 @@ type HttpMethod = (
   'PATCH'
 );
 type HttpQueryParams = Record<string, QueryParamValue>;
-type OmitRequestInit<K extends keyof RequestInit = never> = Omit<RequestInit, 'method' | K>;
-type HttpMethodMapper<K extends keyof RequestInit> = (init?: OmitRequestInit<K>) => RequestInit;
 
-const buildParameters = (params: HttpQueryParams | null): string => {
-  if (params === null) {
-    return "";
+const buildUrl = (baseUrl: string, path: string, params?: HttpQueryParams) => {
+  const url = new URL(path.replace(/^\/+/, ''), baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`);
+
+  if (params) {
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined && value !== null) {
+        url.searchParams.set(key, String(value));
+      }
+    }
   }
 
-  const validEntries = Object.entries(params)
-    .filter(([_, value]) => value !== undefined && value !== null)
-    .map(([key, value]) => [key, String(value)]);
-
-  if (validEntries.length === 0) {
-    return "";
-  }
-
-  return '?' + new URLSearchParams(validEntries);
+  return url;
 };
 
-const requestBase = (baseUrl: string) => (
-  <K extends keyof RequestInit>(methodMapper: HttpMethodMapper<K>) => (
-    (path: string, params: HttpQueryParams | null = null) => (init?: OmitRequestInit<K>) => (
-      fetch(
-        [baseUrl, path, buildParameters(params)].join(''),
-        methodMapper(init),
-      )
-      .then((response) => {
-        if (!response.ok) {
-          throw response;
-        }
-
-        return response;
-      })
+const requestBase = (baseUrl: string, method: HttpMethod) => (
+  (path: string, params?: HttpQueryParams) => (init?: Omit<RequestInit, 'method'>) => (
+    fetch(
+      buildUrl(baseUrl, path, params),
+      { method, ...init },
     )
   )
 );
 
-const createMethodMapper = <K extends keyof RequestInit>(method: HttpMethod): HttpMethodMapper<K> => (
-  (init) => ({ ...init, method })
-);
-
-export const createRequestor = (baseUrl: string) => {
-  const requestorBase = requestBase(baseUrl);
-
-  return {
-    get     : requestorBase(createMethodMapper<'body'>('GET')),
-    head    : requestorBase(createMethodMapper('HEAD')),
-    post    : requestorBase(createMethodMapper('POST')),
-    put     : requestorBase(createMethodMapper('PUT')),
-    delete  : requestorBase(createMethodMapper('DELETE')),
-    connect : requestorBase(createMethodMapper('CONNECT')),
-    options : requestorBase(createMethodMapper('OPTIONS')),
-    trace   : requestorBase(createMethodMapper('TRACE')),
-    patch   : requestorBase(createMethodMapper('PATCH')),
-  };
-};
+export const createRequestor = (baseUrl: string) => ({
+  get     : requestBase(baseUrl, 'GET'),
+  head    : requestBase(baseUrl, 'HEAD'),
+  post    : requestBase(baseUrl, 'POST'),
+  put     : requestBase(baseUrl, 'PUT'),
+  delete  : requestBase(baseUrl, 'DELETE'),
+  connect : requestBase(baseUrl, 'CONNECT'),
+  options : requestBase(baseUrl, 'OPTIONS'),
+  trace   : requestBase(baseUrl, 'TRACE'),
+  patch   : requestBase(baseUrl, 'PATCH'),
+});
 
 export type HttpRequestor = ReturnType<typeof createRequestor>;
-
-export const withJson = <T>(json: T) => ({
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(json),
-});
