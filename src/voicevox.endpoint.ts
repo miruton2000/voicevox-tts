@@ -1,7 +1,11 @@
-import { HttpRequestor, withJson } from "./http.request";
+import { type HttpRequestor } from "./http.request";
 import type { AudioQuery, GetSpeakersParams, PostAudioQueryFromPresetParams, PostAudioQueryParams, PostInitializeSpeakerParams, PostSynthesisParams, Preset, Speaker } from "./voicevox.types";
 
 const asJson = <T>(res: Response) => res.json() as Promise<T>;
+const withJson = <T>(json: T) => ({
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(json),
+});
 
 //#region API
 export const createVoicevoxEndpoint = (requestor: HttpRequestor) => ({

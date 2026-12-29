@@ -48,8 +48,3 @@ export const createRequestor = (baseUrl: string) => ({
 });
 
 export type HttpRequestor = ReturnType<typeof createRequestor>;
-
-export const withJson = <T>(json: T) => ({
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(json),
-});
