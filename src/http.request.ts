@@ -11,13 +11,9 @@ type HttpMethod = (
   'PATCH'
 );
 type HttpQueryParams = Record<string, QueryParamValue>;
-type OmitRequestInit<K extends keyof RequestInit = never> = Omit<RequestInit, 'method' | K>;
-type HttpMethodMapper<K extends keyof RequestInit> = (init?: OmitRequestInit<K>) => RequestInit;
 
-const buildParameters = (params: HttpQueryParams | null): string => {
-  if (params === null) {
-    return "";
-  }
+const buildParameters = (params?: HttpQueryParams): string => {
+  if (!params) return "";
 
   const validEntries = Object.entries(params)
     .filter(([_, value]) => value !== undefined && value !== null)
@@ -30,41 +26,35 @@ const buildParameters = (params: HttpQueryParams | null): string => {
   return '?' + new URLSearchParams(validEntries);
 };
 
-const requestBase = (baseUrl: string) => (
-  <K extends keyof RequestInit>(methodMapper: HttpMethodMapper<K>) => (
-    (path: string, params: HttpQueryParams | null = null) => (init?: OmitRequestInit<K>) => (
-      fetch(
-        [baseUrl, path, buildParameters(params)].join(''),
-        methodMapper(init),
-      )
-      .then((response) => {
-        if (!response.ok) {
-          throw response;
-        }
-
-        return response;
-      })
+const requestBase = (baseUrl: string) => (method: HttpMethod) => (
+  (path: string, params?: HttpQueryParams) => (init?: Omit<RequestInit, 'method'>) => (
+    fetch(
+      [baseUrl, path, buildParameters(params)].join(''),
+      { method, ...init },
     )
-  )
-);
+    .then((response) => {
+      if (!response.ok) {
+        throw response;
+      }
 
-const createMethodMapper = <K extends keyof RequestInit>(method: HttpMethod): HttpMethodMapper<K> => (
-  (init) => ({ ...init, method })
+      return response;
+    })
+  )
 );
 
 export const createRequestor = (baseUrl: string) => {
   const requestorBase = requestBase(baseUrl);
 
   return {
-    get     : requestorBase(createMethodMapper<'body'>('GET')),
-    head    : requestorBase(createMethodMapper('HEAD')),
-    post    : requestorBase(createMethodMapper('POST')),
-    put     : requestorBase(createMethodMapper('PUT')),
-    delete  : requestorBase(createMethodMapper('DELETE')),
-    connect : requestorBase(createMethodMapper('CONNECT')),
-    options : requestorBase(createMethodMapper('OPTIONS')),
-    trace   : requestorBase(createMethodMapper('TRACE')),
-    patch   : requestorBase(createMethodMapper('PATCH')),
+    get     : requestorBase('GET'),
+    head    : requestorBase('HEAD'),
+    post    : requestorBase('POST'),
+    put     : requestorBase('PUT'),
+    delete  : requestorBase('DELETE'),
+    connect : requestorBase('CONNECT'),
+    options : requestorBase('OPTIONS'),
+    trace   : requestorBase('TRACE'),
+    patch   : requestorBase('PATCH'),
   };
 };
 
