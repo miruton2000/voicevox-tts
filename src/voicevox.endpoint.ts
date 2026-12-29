@@ -7,10 +7,9 @@ const withJson = <T>(json: T) => ({
   body: JSON.stringify(json),
 });
 
-//#region API
 type HttpClient = ReturnType<ReturnType<typeof httpRequestor>>;
 
-export const createVoicevoxRouter = (client: HttpClient) => ({
+const router = (client: HttpClient) => ({
   audioQuery:
     client('/audio_query'),
   audioQueryFromPreset:
@@ -31,9 +30,9 @@ export const createVoicevoxRouter = (client: HttpClient) => ({
     client('/version'),
 });
 
-type VoicevoxRouter = ReturnType<typeof createVoicevoxRouter>;
+type Router = ReturnType<typeof router>;
 
-export const createVoicevoxEndpoint = (router: VoicevoxRouter) => ({
+const endpoint = (router: Router) => ({
   postAudioQuery: (params: PostAudioQueryParams) => (
     router.audioQuery('POST')(params)()
     .then(asJson<AudioQuery>)
@@ -85,6 +84,13 @@ export const createVoicevoxEndpoint = (router: VoicevoxRouter) => ({
     .then(asJson<string>)
   ),
 });
+
+//#region API
+export const createVoicevoxEndpoint = (baseUrl: string) => {
+  const client = httpRequestor(fetch)(baseUrl);
+  const voicevoxRouter = router(client);
+  return endpoint(voicevoxRouter);
+};
 
 export type VoicevoxEndpoint = ReturnType<typeof createVoicevoxEndpoint>;
 
