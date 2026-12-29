@@ -32,13 +32,6 @@ const requestBase = (baseUrl: string, method: HttpMethod) => (
       [baseUrl, path, buildParameters(params)].join(''),
       { method, ...init },
     )
-    .then((response) => {
-      if (!response.ok) {
-        throw response;
-      }
-
-      return response;
-    })
   )
 );
 
