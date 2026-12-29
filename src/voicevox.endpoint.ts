@@ -7,20 +7,43 @@ const withJson = <T>(json: T) => ({
   body: JSON.stringify(json),
 });
 
+export const createVoicevoxRouter = (requestor: HttpRequestor) => ({
+  audioQuery:
+    requestor('/audio_query'),
+  audioQueryFromPreset:
+    requestor('/audio_query_from_preset'),
+  synthesis:
+    requestor('/synthesis'),
+  initializeSpeaker:
+    requestor('/initialize_speaker'),
+  presets:
+    requestor('/presets'),
+  addPreset:
+    requestor('/add_preset'),
+  updatePreset:
+    requestor('/update_preset'),
+  speakers:
+    requestor('/speakers'),
+  version:
+    requestor('/version'),
+});
+
+type VoicevoxRouter = ReturnType<typeof createVoicevoxRouter>;
+
 //#region API
-export const createVoicevoxEndpoint = (requestor: HttpRequestor) => ({
+export const createVoicevoxEndpoint = (router: VoicevoxRouter) => ({
   postAudioQuery: (params: PostAudioQueryParams) => (
-    requestor.post('/audio_query', params)()
+    router.audioQuery.post(params)()
     .then(asJson<AudioQuery>)
   ),
 
   postAudioQueryFromPreset: (params: PostAudioQueryFromPresetParams)=> (
-    requestor.post('/audio_query_from_preset', params)()
+    router.audioQueryFromPreset.post(params)()
     .then(asJson<AudioQuery>)
   ),
 
   postSynthesis: (params: PostSynthesisParams, body: AudioQuery) => (
-    requestor.post('/synthesis', params)(withJson(body))
+    router.synthesis.post(params)(withJson(body))
     .then(res => {
       if (res.body === null) {
         throw new Error('body is null');
@@ -31,32 +54,32 @@ export const createVoicevoxEndpoint = (requestor: HttpRequestor) => ({
   ),
 
   postInitializeSpeaker: (params: PostInitializeSpeakerParams) => (
-    requestor.post('/initialize_speaker', params)()
+    router.initializeSpeaker.post(params)()
     .then(_ => {})
   ),
 
   getPresets: () => (
-    requestor.get('/presets')()
+    router.presets.get()()
     .then(asJson<Preset[]>)
   ),
 
   postAddPreset: (body: Preset) => (
-    requestor.post('/add_preset')(withJson(body))
+    router.addPreset.post()(withJson(body))
     .then(asJson<number>)
   ),
 
   postUpdatePreset: (body: Preset) => (
-    requestor.post('/update_preset')(withJson(body))
+    router.updatePreset.post()(withJson(body))
     .then(asJson<number>)
   ),
 
   getSpeakers: (params: GetSpeakersParams) => (
-    requestor.get('/speakers', params)()
+    router.speakers.get(params)()
     .then(asJson<Speaker[]>)
   ),
 
   getVersion: () => (
-    requestor.get('/version')()
+    router.version.get()()
     .then(asJson<string>)
   ),
 });

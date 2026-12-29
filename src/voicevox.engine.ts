@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import waitOn from 'wait-on';
 import { createRequestor } from "./http.request";
 import { createVoicevoxApplication } from "./voicevox.application";
-import { createVoicevoxEndpoint } from "./voicevox.endpoint";
+import { createVoicevoxRouter, createVoicevoxEndpoint } from "./voicevox.endpoint";
 import PRESET from './voicevox.preset.json' with { key: "json" };
 import { Preset } from "./voicevox.types";
 
@@ -43,11 +43,10 @@ const startEngine = (port: number) => {
 export const initializeEngine = async (port: number) => {
   const baseUrl = await startEngine(port);
 
-  const application = createVoicevoxApplication(
-    createVoicevoxEndpoint(
-      createRequestor(baseUrl)
-    )
-  );
+  const requestor = createRequestor(fetch)(baseUrl);
+  const router = createVoicevoxRouter(requestor);
+  const endpoint = createVoicevoxEndpoint(router);
+  const application = createVoicevoxApplication(endpoint);
 
   await application.registerPreset(PRESET as Preset);
   await application.initializeSpeaker();

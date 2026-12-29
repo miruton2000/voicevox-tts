@@ -26,25 +26,30 @@ const buildUrl = (baseUrl: string, path: string, params?: HttpQueryParams) => {
   return url;
 };
 
-const requestBase = (baseUrl: string, method: HttpMethod, fetcher = fetch) => (
-  (path: string, params?: HttpQueryParams) => (init?: Omit<RequestInit, 'method'>) => (
-    fetch(
-      buildUrl(baseUrl, path, params),
-      { method, ...init },
-    )
-  )
-);
+type Fetcher = typeof fetch;
 
-export const createRequestor = (baseUrl: string) => ({
-  get     : requestBase(baseUrl, 'GET'),
-  head    : requestBase(baseUrl, 'HEAD'),
-  post    : requestBase(baseUrl, 'POST'),
-  put     : requestBase(baseUrl, 'PUT'),
-  delete  : requestBase(baseUrl, 'DELETE'),
-  connect : requestBase(baseUrl, 'CONNECT'),
-  options : requestBase(baseUrl, 'OPTIONS'),
-  trace   : requestBase(baseUrl, 'TRACE'),
-  patch   : requestBase(baseUrl, 'PATCH'),
-});
+const requestorBase =
+  (fetcher: Fetcher) =>
+  (baseUrl: string) =>
+  (path: string) =>
+  (method: HttpMethod) =>
+  (params?: HttpQueryParams) =>
+  (init?: Omit<RequestInit, 'method'>) =>
+    fetcher(buildUrl(baseUrl, path, params), { method, ...init });
 
-export type HttpRequestor = ReturnType<typeof createRequestor>;
+export const createRequestor =
+  (fetcher: Fetcher) =>
+  (baseUrl: string) =>
+  (path: string) => ({
+    get     : requestorBase(fetcher)(baseUrl)(path)('GET'),
+    head    : requestorBase(fetcher)(baseUrl)(path)('HEAD'),
+    post    : requestorBase(fetcher)(baseUrl)(path)('POST'),
+    put     : requestorBase(fetcher)(baseUrl)(path)('PUT'),
+    delete  : requestorBase(fetcher)(baseUrl)(path)('DELETE'),
+    connect : requestorBase(fetcher)(baseUrl)(path)('CONNECT'),
+    options : requestorBase(fetcher)(baseUrl)(path)('OPTIONS'),
+    trace   : requestorBase(fetcher)(baseUrl)(path)('TRACE'),
+    patch   : requestorBase(fetcher)(baseUrl)(path)('PATCH'),
+  });
+
+export type HttpRequestor = ReturnType<ReturnType<typeof createRequestor>>;
