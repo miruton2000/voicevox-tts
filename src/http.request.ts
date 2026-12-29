@@ -1,4 +1,4 @@
-type QueryParamValue = string | number | boolean | null | undefined;
+type HttpQueryParamValue = string | number | boolean | null | undefined;
 type HttpMethod = (
   'GET'     |
   'HEAD'    |
@@ -10,7 +10,7 @@ type HttpMethod = (
   'TRACE'   |
   'PATCH'
 );
-type HttpQueryParams = Record<string, QueryParamValue>;
+type HttpQueryParams = Record<string, HttpQueryParamValue>;
 
 const buildUrl = (baseUrl: string, path: string, params?: HttpQueryParams) => {
   const url = new URL(path.replace(/^\/+/, ''), baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`);
@@ -28,7 +28,7 @@ const buildUrl = (baseUrl: string, path: string, params?: HttpQueryParams) => {
 
 type Fetcher = typeof fetch;
 
-const requestorBase =
+export const httpRequestor =
   (fetcher: Fetcher) =>
   (baseUrl: string) =>
   (path: string) =>
@@ -36,20 +36,3 @@ const requestorBase =
   (params?: HttpQueryParams) =>
   (init?: Omit<RequestInit, 'method'>) =>
     fetcher(buildUrl(baseUrl, path, params), { method, ...init });
-
-export const createRequestor =
-  (fetcher: Fetcher) =>
-  (baseUrl: string) =>
-  (path: string) => ({
-    get     : requestorBase(fetcher)(baseUrl)(path)('GET'),
-    head    : requestorBase(fetcher)(baseUrl)(path)('HEAD'),
-    post    : requestorBase(fetcher)(baseUrl)(path)('POST'),
-    put     : requestorBase(fetcher)(baseUrl)(path)('PUT'),
-    delete  : requestorBase(fetcher)(baseUrl)(path)('DELETE'),
-    connect : requestorBase(fetcher)(baseUrl)(path)('CONNECT'),
-    options : requestorBase(fetcher)(baseUrl)(path)('OPTIONS'),
-    trace   : requestorBase(fetcher)(baseUrl)(path)('TRACE'),
-    patch   : requestorBase(fetcher)(baseUrl)(path)('PATCH'),
-  });
-
-export type HttpRequestor = ReturnType<ReturnType<typeof createRequestor>>;
