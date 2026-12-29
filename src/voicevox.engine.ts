@@ -1,6 +1,5 @@
 import { spawn } from "node:child_process";
 import waitOn from 'wait-on';
-import { httpRequestor } from "./http.request";
 import { createVoicevoxApplication } from "./voicevox.application";
 import { createVoicevoxEndpoint } from "./voicevox.endpoint";
 import PRESET from './voicevox.preset.json' with { key: "json" };
