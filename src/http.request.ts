@@ -12,7 +12,7 @@ type HttpMethod = (
 );
 type HttpQueryParams = Record<string, QueryParamValue>;
 
-const buildUrl = (baseUrl: string, path: string, params?: HttpQueryParams): string => {
+const buildUrl = (baseUrl: string, path: string, params?: HttpQueryParams) => {
   const url = new URL(path.replace(/^\/+/, ''), baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`);
 
   if (params) {
@@ -23,7 +23,7 @@ const buildUrl = (baseUrl: string, path: string, params?: HttpQueryParams): stri
     }
   }
 
-  return url.toString();
+  return url;
 };
 
 const requestBase = (baseUrl: string, method: HttpMethod) => (
