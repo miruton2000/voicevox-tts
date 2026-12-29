@@ -26,7 +26,7 @@ const buildUrl = (baseUrl: string, path: string, params?: HttpQueryParams) => {
   return url;
 };
 
-const requestBase = (baseUrl: string, method: HttpMethod) => (
+const requestBase = (baseUrl: string, method: HttpMethod, fetcher = fetch) => (
   (path: string, params?: HttpQueryParams) => (init?: Omit<RequestInit, 'method'>) => (
     fetch(
       buildUrl(baseUrl, path, params),
