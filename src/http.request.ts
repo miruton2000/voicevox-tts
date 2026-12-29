@@ -1,5 +1,17 @@
-import type { HttpMethod, HttpQueryParams, OmitRequestInit } from "./http.types";
-
+type QueryParamValue = string | number | boolean | null | undefined;
+type HttpMethod = (
+  'GET'     |
+  'HEAD'    |
+  'POST'    |
+  'PUT'     |
+  'DELETE'  |
+  'CONNECT' |
+  'OPTIONS' |
+  'TRACE'   |
+  'PATCH'
+);
+type HttpQueryParams = Record<string, QueryParamValue>;
+type OmitRequestInit<K extends keyof RequestInit = never> = Omit<RequestInit, 'method' | K>;
 type HttpMethodMapper<K extends keyof RequestInit> = (init?: OmitRequestInit<K>) => RequestInit;
 
 const buildParameters = (params: HttpQueryParams | null): string => {
