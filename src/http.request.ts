@@ -26,7 +26,7 @@ const buildParameters = (params?: HttpQueryParams): string => {
   return '?' + new URLSearchParams(validEntries);
 };
 
-const requestBase = (baseUrl: string) => (method: HttpMethod) => (
+const requestBase = (baseUrl: string, method: HttpMethod) => (
   (path: string, params?: HttpQueryParams) => (init?: Omit<RequestInit, 'method'>) => (
     fetch(
       [baseUrl, path, buildParameters(params)].join(''),
@@ -42,21 +42,17 @@ const requestBase = (baseUrl: string) => (method: HttpMethod) => (
   )
 );
 
-export const createRequestor = (baseUrl: string) => {
-  const requestorBase = requestBase(baseUrl);
-
-  return {
-    get     : requestorBase('GET'),
-    head    : requestorBase('HEAD'),
-    post    : requestorBase('POST'),
-    put     : requestorBase('PUT'),
-    delete  : requestorBase('DELETE'),
-    connect : requestorBase('CONNECT'),
-    options : requestorBase('OPTIONS'),
-    trace   : requestorBase('TRACE'),
-    patch   : requestorBase('PATCH'),
-  };
-};
+export const createRequestor = (baseUrl: string) => ({
+  get     : requestBase(baseUrl, 'GET'),
+  head    : requestBase(baseUrl, 'HEAD'),
+  post    : requestBase(baseUrl, 'POST'),
+  put     : requestBase(baseUrl, 'PUT'),
+  delete  : requestBase(baseUrl, 'DELETE'),
+  connect : requestBase(baseUrl, 'CONNECT'),
+  options : requestBase(baseUrl, 'OPTIONS'),
+  trace   : requestBase(baseUrl, 'TRACE'),
+  patch   : requestBase(baseUrl, 'PATCH'),
+});
 
 export type HttpRequestor = ReturnType<typeof createRequestor>;
 
