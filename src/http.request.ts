@@ -12,24 +12,24 @@ type HttpMethod = (
 );
 type HttpQueryParams = Record<string, QueryParamValue>;
 
-const buildParameters = (params?: HttpQueryParams): string => {
-  if (!params) return "";
+const buildUrl = (baseUrl: string, path: string, params?: HttpQueryParams): string => {
+  const url = new URL(path.replace(/^\/+/, ''), baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`);
 
-  const validEntries = Object.entries(params)
-    .filter(([_, value]) => value !== undefined && value !== null)
-    .map(([key, value]) => [key, String(value)]);
-
-  if (validEntries.length === 0) {
-    return "";
+  if (params) {
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined && value !== null) {
+        url.searchParams.set(key, String(value));
+      }
+    }
   }
 
-  return '?' + new URLSearchParams(validEntries);
+  return url.toString();
 };
 
 const requestBase = (baseUrl: string, method: HttpMethod) => (
   (path: string, params?: HttpQueryParams) => (init?: Omit<RequestInit, 'method'>) => (
     fetch(
-      [baseUrl, path, buildParameters(params)].join(''),
+      buildUrl(baseUrl, path, params),
       { method, ...init },
     )
   )
